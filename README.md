@@ -80,7 +80,7 @@ The four Warehouse MCP tools are read-only:
 
 Each tool call is recorded in `~/.warehouse/audit.db` and is refused if the audit row cannot be written. Read-only refers to source data: the audit log is written. The stdio server runs locally and does not itself send your data anywhere. **The AI client you connect receives the query results**, and its own settings and policies govern subsequent processing. The launchers do not change Warehouse permissions or start a sync.
 
-The app checks for updates using Sparkle against a [Google Cloud Storage appcast](https://storage.googleapis.com/warehouse-releases-7f3k9q/appcast.xml); downloading the app or updates contacts that host. Syncing sources contacts those sources. These are separate from local MCP queries. The current app source bundles source icons locally; older installed app builds may differ. Tool annotations such as `readOnlyHint` arrive in a release after 0.1.2; the pinned 0.1.2 cask does not claim them.
+The app checks for updates using Sparkle against a [Google Cloud Storage appcast](https://storage.googleapis.com/warehouse-releases-7f3k9q/appcast.xml); downloading the app or updates contacts that host. Syncing sources contacts those sources. These are separate from local MCP queries. The Warehouse 0.1.2 desktop UI loads source logos from [Google's favicon service](https://www.google.com/s2/favicons), which tells Google the domains of the sources you've connected. Bundled local logos will ship in a release after 0.1.2. Tool annotations such as `readOnlyHint` arrive in a release after 0.1.2; the pinned 0.1.2 cask does not claim them.
 
 ## Troubleshooting
 
