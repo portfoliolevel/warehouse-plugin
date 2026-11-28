@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "warehouse": {
+      "type": "stdio",
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/warehouse-mcp",
+      "args": []
+    }
+  }
+}

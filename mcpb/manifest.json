@@ -1,0 +1,51 @@
+{
+  "manifest_version": "0.4",
+  "name": "warehouse",
+  "display_name": "Warehouse",
+  "version": "0.1.0",
+  "description": "Query your local Warehouse through four read-only MCP tools.",
+  "long_description": "Connects to a separately installed Warehouse app. Only sources explicitly enabled for AI can be queried. If the app is missing, returns installation instructions and no tools.",
+  "author": {
+    "name": "Paul Meller"
+  },
+  "homepage": "https://github.com/portfoliolevel/warehouse-plugin",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/portfoliolevel/warehouse-plugin"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ]
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux"
+    ]
+  },
+  "tools": [
+    {
+      "name": "search",
+      "description": "Search stored content from sources enabled for AI; read-only."
+    },
+    {
+      "name": "browse",
+      "description": "Browse supported views of permitted stored data; read-only."
+    },
+    {
+      "name": "get_full_content",
+      "description": "Retrieve a complete stored record by type and id, subject to permissions; read-only."
+    },
+    {
+      "name": "stats",
+      "description": "Report per-source counts, sync times, freshness and permission status; read-only."
+    }
+  ]
+}
