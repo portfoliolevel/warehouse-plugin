@@ -6,7 +6,7 @@ Warehouse is a local personal data warehouse on your Mac, queried by AI clients 
 
 ## Prerequisites
 
-- macOS 12 (Monterey) or later, with Warehouse.app installed using the cask or [versioned DMG](https://storage.googleapis.com/warehouse-releases-7f3k9q/Warehouse-0.1.2-20261123102633.dmg).
+- macOS 12 (Monterey) or later, with Warehouse.app installed using the cask or [versioned DMG](https://storage.googleapis.com/warehouse-releases-7f3k9q/Warehouse-0.1.3-20261130105051.dmg).
 - Open Warehouse, sync at least one source, and explicitly enable that source for AI. Access is default-deny; installation does not enable sources.
 - A local MCP client: Claude Code, Claude Desktop chat, or Cursor IDE. These stdio configurations do not connect cloud clients.
 
@@ -19,7 +19,7 @@ brew tap portfoliolevel/warehouse-plugin https://github.com/portfoliolevel/wareh
 brew install --cask warehouse
 ```
 
-The cask installs Warehouse.app and links its bundled `warehouse` CLI. It pins version 0.1.2, build 20261123102633, with a SHA-256 checksum. Sparkle manages app updates. No `zap` stanza is provided: cache/preferences cleanup paths have not been verified, and `~/.warehouse` contains user data that must be retained.
+The cask installs Warehouse.app and links its bundled `warehouse` CLI. It pins version 0.1.3, build 20261130105051, with a SHA-256 checksum. Sparkle manages app updates. No `zap` stanza is provided: cache/preferences cleanup paths have not been verified, and `~/.warehouse` contains user data that must be retained.
 
 ## Claude Code
 
@@ -80,7 +80,7 @@ The four Warehouse MCP tools are read-only:
 
 Each tool call is recorded in `~/.warehouse/audit.db` and is refused if the audit row cannot be written. Read-only refers to source data: the audit log is written. The stdio server runs locally and does not itself send your data anywhere. **The AI client you connect receives the query results**, and its own settings and policies govern subsequent processing. The launchers do not change Warehouse permissions or start a sync.
 
-The app checks for updates using Sparkle against a [Google Cloud Storage appcast](https://storage.googleapis.com/warehouse-releases-7f3k9q/appcast.xml); downloading the app or updates contacts that host. Syncing sources contacts those sources. These are separate from local MCP queries. The Warehouse 0.1.2 desktop UI loads source logos from [Google's favicon service](https://www.google.com/s2/favicons), which tells Google the domains of the sources you've connected. Bundled local logos will ship in a release after 0.1.2. Tool annotations such as `readOnlyHint` arrive in a release after 0.1.2; the pinned 0.1.2 cask does not claim them.
+The app checks for updates using Sparkle against a [Google Cloud Storage appcast](https://storage.googleapis.com/warehouse-releases-7f3k9q/appcast.xml); downloading the app or updates contacts that host. Syncing sources contacts those sources. These are separate from local MCP queries. Warehouse 0.1.3 still ships Google favicon-service URLs (`t3.gstatic.com/faviconV2`) in connector metadata. The desktop UI draws bundled logos by source name. A later app release removes the remote `icon_url` values (inbound #49). Tool annotations such as `readOnlyHint` arrive with the next app release and are absent from the pinned 0.1.3 build.
 
 ## Troubleshooting
 
