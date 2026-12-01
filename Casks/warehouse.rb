@@ -1,6 +1,6 @@
 cask "warehouse" do
-  version "0.1.2,20261123102633"
-  sha256 "b8ec67b63f106df768a0839eb850dc0c9f38871007f99106d18cebe8d6baf730"
+  version "0.1.3,20261130105051"
+  sha256 "74164367ef985ade220dd640262fe3cbf674d971a1ad53143e6ff224519805d6"
 
   url "https://storage.googleapis.com/warehouse-releases-7f3k9q/Warehouse-#{version.csv.first}-#{version.csv.second}.dmg"
   name "Warehouse"
