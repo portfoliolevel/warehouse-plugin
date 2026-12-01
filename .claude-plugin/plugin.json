@@ -1,0 +1,17 @@
+{
+  "name": "warehouse",
+  "version": "0.1.0",
+  "description": "Query your local Warehouse through four read-only MCP tools.",
+  "author": {
+    "name": "Paul Meller"
+  },
+  "homepage": "https://github.com/portfoliolevel/warehouse-plugin",
+  "repository": "https://github.com/portfoliolevel/warehouse-plugin",
+  "license": "MIT",
+  "keywords": [
+    "warehouse",
+    "mcp",
+    "local",
+    "read-only"
+  ]
+}

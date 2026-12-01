@@ -1,0 +1,17 @@
+#!/bin/sh
+# GUI clients may not inherit a login shell's PATH.
+for bin in "${WAREHOUSE_BIN:-}" \
+  /Applications/Warehouse.app/Contents/Helpers/warehouse \
+  "$HOME/Applications/Warehouse.app/Contents/Helpers/warehouse" \
+  /opt/homebrew/bin/warehouse /usr/local/bin/warehouse \
+  "$HOME/.local/bin/warehouse" "$HOME/bin/warehouse"; do
+  if [ -f "$bin" ] && [ -x "$bin" ]; then
+    exec "$bin" mcp "$@"
+  fi
+done
+bin=$(command -v warehouse 2>/dev/null) || bin=
+if [ -f "$bin" ] && [ -x "$bin" ]; then
+  exec "$bin" mcp "$@"
+fi
+printf '%s\n' 'Warehouse is not installed. Install with: brew tap portfoliolevel/warehouse-plugin https://github.com/portfoliolevel/warehouse-plugin && brew install --cask warehouse — or download Warehouse.app from https://storage.googleapis.com/warehouse-releases-7f3k9q/Warehouse-0.1.3-20261130105051.dmg. Then open Warehouse, sync a source, and enable it for AI.' >&2
+exit 1

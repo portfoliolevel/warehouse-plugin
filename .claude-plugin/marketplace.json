@@ -1,0 +1,14 @@
+{
+  "name": "warehouse-plugins",
+  "owner": {
+    "name": "Paul Meller"
+  },
+  "plugins": [
+    {
+      "name": "warehouse",
+      "source": "./",
+      "description": "Query your local Warehouse through four read-only MCP tools."
+    }
+  ],
+  "description": "Local read-only Warehouse MCP plugin for Claude Code."
+}
