@@ -2,11 +2,11 @@
 
 Warehouse is a local personal data warehouse on your Mac, queried by AI clients over MCP. This MIT-licensed repository contains plugin manifests, small locator scripts, tests and a Homebrew Cask only. The Warehouse app itself is distributed separately as a signed, notarized macOS app; its source and binaries are not included here.
 
-**Draft under review.** `main` contains only a license and stub until Paul reviews the open draft PR. The standard installation commands below apply after merge. No directory or marketplace submission has been made, and no `.mcpb` release download is published yet.
+**The 0.1.5 cask bump must not be merged without Paul's review.** No directory or marketplace submission has been made, and no `.mcpb` release download is published yet.
 
 ## Prerequisites
 
-- macOS 12 (Monterey) or later, with Warehouse.app installed using the cask or [versioned DMG](https://storage.googleapis.com/warehouse-releases-7f3k9q/Warehouse-0.1.3-20261130105051.dmg).
+- macOS 12 (Monterey) or later, with Warehouse.app installed using the cask or [versioned DMG](https://storage.googleapis.com/warehouse-releases-7f3k9q/Warehouse-0.1.5-20261207110603.dmg).
 - Open Warehouse, sync at least one source, and explicitly enable that source for AI. Access is default-deny; installation does not enable sources.
 - A local MCP client: Claude Code, Claude Desktop chat, or Cursor IDE. These stdio configurations do not connect cloud clients.
 
@@ -19,7 +19,7 @@ brew tap portfoliolevel/warehouse-plugin https://github.com/portfoliolevel/wareh
 brew install --cask warehouse
 ```
 
-The cask installs Warehouse.app and links its bundled `warehouse` CLI. It pins version 0.1.3, build 20261130105051, with a SHA-256 checksum. Sparkle manages app updates. No `zap` stanza is provided: cache/preferences cleanup paths have not been verified, and `~/.warehouse` contains user data that must be retained.
+The cask installs Warehouse.app and links its bundled `warehouse` CLI. It pins version 0.1.5, build 20261207110603, with a SHA-256 checksum. Sparkle manages app updates. No `zap` stanza is provided: cache/preferences cleanup paths have not been verified, and `~/.warehouse` contains user data that must be retained.
 
 ## Claude Code
 
@@ -30,9 +30,9 @@ In Claude Code:
 /plugin install warehouse@warehouse-plugins
 ```
 
-For draft testing, use `/plugin marketplace add portfoliolevel/warehouse-plugin#stage-a/initial-plugin` for the first command. The repo is both a marketplace and its single plugin (`source: "./"`). Restart Claude Code if needed, approve the local MCP connection, and ask it to search an enabled source.
+The repo is both a marketplace and its single plugin (`source: "./"`). Restart Claude Code if needed, approve the local MCP connection, and ask it to search an enabled source.
 
-Alternatively, clone this repo, check out the draft branch while under review, and register the shim directly (replace the path with your absolute checkout path):
+Alternatively, clone this repo and register the shim directly (replace the path with your absolute checkout path):
 
 ```sh
 claude mcp add --transport stdio warehouse -- /absolute/path/to/warehouse-plugin/scripts/warehouse-mcp
@@ -63,7 +63,7 @@ As a manual alternative, merge this server entry into `~/Library/Application Sup
 
 ## Cursor IDE
 
-This is a Cursor plugin with `.cursor-plugin/plugin.json` and root `mcp.json`. For local review, clone/check out this branch into `~/.cursor/plugins/local/warehouse` and reload Cursor. Confirm the `warehouse` MCP server appears and enable it when prompted. The plugin uses Cursor's documented `${CURSOR_PLUGIN_ROOT}` expansion to call the shared shell shim. A live Cursor installation test is still required before submission.
+This is a Cursor plugin with `.cursor-plugin/plugin.json` and root `mcp.json`. For local review, clone this repo into `~/.cursor/plugins/local/warehouse` and reload Cursor. Confirm the `warehouse` MCP server appears and enable it when prompted. The plugin uses Cursor's documented `${CURSOR_PLUGIN_ROOT}` expansion to call the shared shell shim. A live Cursor installation test is still required before submission.
 
 Alternatively, merge the JSON entry from the Claude Desktop example into `~/.cursor/mcp.json` (or project `.cursor/mcp.json`), using your absolute shim path. Restart/refresh the MCP server in Cursor settings. No marketplace listing is available yet.
 
@@ -78,9 +78,11 @@ The four Warehouse MCP tools are read-only:
 | `get_full_content` | Retrieve a complete stored record by type and id, subject to permissions. |
 | `stats` | Inspect source counts, sync times, freshness and permission status. |
 
+In Warehouse 0.1.5, all four tools have titles and MCP annotations: `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` and `openWorldHint: false`.
+
 Each tool call is recorded in `~/.warehouse/audit.db` and is refused if the audit row cannot be written. Read-only refers to source data: the audit log is written. The stdio server runs locally and does not itself send your data anywhere. **The AI client you connect receives the query results**, and its own settings and policies govern subsequent processing. The launchers do not change Warehouse permissions or start a sync.
 
-The app checks for updates using Sparkle against a [Google Cloud Storage appcast](https://storage.googleapis.com/warehouse-releases-7f3k9q/appcast.xml); downloading the app or updates contacts that host. Syncing sources contacts those sources. These are separate from local MCP queries. Warehouse 0.1.3 still ships Google favicon-service URLs (`t3.gstatic.com/faviconV2`) in connector metadata. The desktop UI draws bundled logos by source name. A later app release removes the remote `icon_url` values (inbound #49). Tool annotations such as `readOnlyHint` arrive with the next app release and are absent from the pinned 0.1.3 build.
+The app checks for updates using Sparkle against a [Google Cloud Storage appcast](https://storage.googleapis.com/warehouse-releases-7f3k9q/appcast.xml); downloading the app or updates contacts that host. Syncing sources contacts those sources. These are separate from local MCP queries. Warehouse 0.1.5 does not ship Google favicon-service `icon_url` values (`t3.gstatic.com/faviconV2` or `google.com/s2/favicons`). The desktop UI draws bundled logos by source name.
 
 ## Troubleshooting
 
@@ -94,4 +96,4 @@ For a custom installation, set `WAREHOUSE_BIN` to the absolute executable path i
 
 Run `node --test tests/*.test.js`, `sh -n scripts/warehouse-mcp mcpb/build.sh`, `claude plugin validate --strict .`, and `./mcpb/build.sh /absolute/output/path`. On a machine with Ruby, run `ruby -c Casks/warehouse.rb`; a real macOS Homebrew install still needs review testing. No CI workflows are included: hosted runners are billing-blocked, and this public repo must not use private self-hosted runners.
 
-Known submission gaps: no approved logo/icon or public privacy policy URL, and live macOS/client installation checks remain. The locator's execution of an external app may require directory policy review even when local manifest validation passes. No directory submissions, GitHub releases, remote MCP URLs, OAuth configuration, or tunnels are part of this draft. **Do not merge without Paul's review.**
+Known submission gaps: no approved logo/icon or public privacy policy URL, and live macOS/client installation checks remain. The locator's execution of an external app may require directory policy review even when local manifest validation passes. No directory submissions, GitHub releases, remote MCP URLs, OAuth configuration, or tunnels are part of this cask bump. **Do not merge without Paul's review.**
