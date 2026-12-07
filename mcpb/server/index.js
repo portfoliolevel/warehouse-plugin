@@ -6,7 +6,7 @@ const { join, delimiter } = require('node:path');
 const { spawn } = require('node:child_process');
 const { createInterface } = require('node:readline');
 const home = homedir();
-const installMessage = "Warehouse is not installed. Install with: brew tap portfoliolevel/warehouse-plugin https://github.com/portfoliolevel/warehouse-plugin && brew install --cask warehouse — or download Warehouse.app from https://storage.googleapis.com/warehouse-releases-7f3k9q/Warehouse-0.1.3-20261130105051.dmg. Then open Warehouse, sync a source, and enable it for AI.";
+const installMessage = "Warehouse is not installed. Install with: brew tap portfoliolevel/warehouse-plugin https://github.com/portfoliolevel/warehouse-plugin && brew install --cask warehouse — or download Warehouse.app from https://storage.googleapis.com/warehouse-releases-7f3k9q/Warehouse-0.1.5-20261207110603.dmg. Then open Warehouse, sync a source, and enable it for AI.";
 const candidates = [process.env.WAREHOUSE_BIN,
   '/Applications/Warehouse.app/Contents/Helpers/warehouse',
   join(home, 'Applications/Warehouse.app/Contents/Helpers/warehouse'),
