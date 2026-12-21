@@ -1,54 +1,60 @@
-# Warehouse plugin
+# Warehouse
 
-Warehouse is a local personal data warehouse on your Mac, queried by AI clients over MCP. This MIT-licensed repository contains plugin manifests, small locator scripts, tests and a Homebrew Cask only. The Warehouse app itself is distributed separately as a signed, notarized macOS app; its source and binaries are not included here.
+Warehouse is a local personal data warehouse for your Mac that lets AI clients query your data over MCP without handing over the keys to everything. You choose which sources to sync and which ones AI can read. Access is off by default, and every query is logged locally.
 
-**The 0.1.5 cask bump must not be merged without Paul's review.** No directory or marketplace submission has been made, and no `.mcpb` release download is published yet.
+This MIT-licensed repository holds the Homebrew Cask, plugin manifests for Claude Code, Claude Desktop and Cursor, and small launcher shims. The signed, notarised macOS app (`Warehouse.app`) is distributed separately.
 
-## Prerequisites
+## Quick start
 
-- macOS 12 (Monterey) or later, with Warehouse.app installed using the cask or [versioned DMG](https://storage.googleapis.com/warehouse-releases-7f3k9q/Warehouse-0.1.5-20261207110603.dmg).
-- Open Warehouse, sync at least one source, and explicitly enable that source for AI. Access is default-deny; installation does not enable sources.
-- A local MCP client: Claude Code, Claude Desktop chat, or Cursor IDE. These stdio configurations do not connect cloud clients.
+Requirements: macOS 12 (Monterey) or later, and a local MCP client (Claude Code, Claude Desktop or Cursor).
 
-The launchers also support Linux paths if you already have a compatible `warehouse` executable. This repo does not distribute a Linux app, and the Homebrew Cask is macOS-only. The MCPB platform list includes Linux for compatible hosts; this does not claim official Claude Desktop support on Linux.
+1. **Install Warehouse**
 
-## Install Warehouse with Homebrew
+   With Homebrew (installs `Warehouse.app` and links the `warehouse` CLI):
 
-```sh
-brew tap portfoliolevel/warehouse-plugin https://github.com/portfoliolevel/warehouse-plugin
-brew install --cask warehouse
-```
+   ```sh
+   brew tap portfoliolevel/warehouse-plugin https://github.com/portfoliolevel/warehouse-plugin
+   brew install --cask warehouse
+   ```
 
-The cask installs Warehouse.app and links its bundled `warehouse` CLI. It pins version 0.1.5, build 20261207110603, with a SHA-256 checksum. Sparkle manages app updates. No `zap` stanza is provided: cache/preferences cleanup paths have not been verified, and `~/.warehouse` contains user data that must be retained.
+   Or download the [Warehouse 0.1.13 DMG](https://storage.googleapis.com/warehouse-releases-7f3k9q/Warehouse-0.1.13-20261212204125.dmg) directly and drag `Warehouse.app` into Applications. Sparkle handles app updates from there.
 
-## Claude Code
+2. **Sync a source and turn on AI access**
 
-In Claude Code:
+   Open Warehouse, connect and sync at least one source, then explicitly enable that source for AI. Installing the app does not expose any data on its own.
+
+3. **Connect your AI client**
+
+   Pick your client below, restart it if needed, and ask it to search an enabled source.
+
+## Connect an AI client
+
+### Claude Code
 
 ```text
 /plugin marketplace add portfoliolevel/warehouse-plugin
 /plugin install warehouse@warehouse-plugins
 ```
 
-The repo is both a marketplace and its single plugin (`source: "./"`). Restart Claude Code if needed, approve the local MCP connection, and ask it to search an enabled source.
+Restart Claude Code if needed and approve the local MCP connection.
 
-Alternatively, clone this repo and register the shim directly (replace the path with your absolute checkout path):
+To register the shim manually from a local clone instead:
 
 ```sh
 claude mcp add --transport stdio warehouse -- /absolute/path/to/warehouse-plugin/scripts/warehouse-mcp
 ```
 
-## Claude Desktop chat
+### Claude Desktop
 
-For local review, build a bundle with Node.js/npm:
+Build a local `.mcpb` bundle (requires Node.js/npm):
 
 ```sh
 ./mcpb/build.sh /absolute/path/to/output
 ```
 
-Double-click the generated `warehouse.mcpb`, or add it through Claude Desktop's extension settings. The bundle includes only a Node launcher and metadata; Warehouse must be installed separately. Claude Desktop supplies the Node runtime on macOS. A public bundle download awaits review; the review build is kept outside this repository.
+Double-click the generated `warehouse.mcpb`, or add it in Claude Desktop's extension settings.
 
-As a manual alternative, merge this server entry into `~/Library/Application Support/Claude/claude_desktop_config.json` and restart Claude Desktop. Replace the command with your absolute checkout path:
+Or add this entry to `~/Library/Application Support/Claude/claude_desktop_config.json` (using your checkout path) and restart Claude Desktop:
 
 ```json
 {
@@ -61,39 +67,47 @@ As a manual alternative, merge this server entry into `~/Library/Application Sup
 }
 ```
 
-## Cursor IDE
+### Cursor
 
-This is a Cursor plugin with `.cursor-plugin/plugin.json` and root `mcp.json`. For local review, clone this repo into `~/.cursor/plugins/local/warehouse` and reload Cursor. Confirm the `warehouse` MCP server appears and enable it when prompted. The plugin uses Cursor's documented `${CURSOR_PLUGIN_ROOT}` expansion to call the shared shell shim. A live Cursor installation test is still required before submission.
+Clone this repository into `~/.cursor/plugins/local/warehouse`, reload Cursor, and enable the `warehouse` MCP server when prompted.
 
-Alternatively, merge the JSON entry from the Claude Desktop example into `~/.cursor/mcp.json` (or project `.cursor/mcp.json`), using your absolute shim path. Restart/refresh the MCP server in Cursor settings. No marketplace listing is available yet.
+Or add the JSON block from the Claude Desktop section above into `~/.cursor/mcp.json` (or your project's `.cursor/mcp.json`) and refresh MCP servers in Cursor settings.
 
-## Tools and privacy
+## Available MCP tools
 
-The four Warehouse MCP tools are read-only:
+All four tools are read-only (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`):
 
-| Tool | Purpose |
+| Tool | What it does |
 | --- | --- |
-| `search` | Search permitted stored content. |
-| `browse` | Browse supported views of permitted data. |
-| `get_full_content` | Retrieve a complete stored record by type and id, subject to permissions. |
-| `stats` | Inspect source counts, sync times, freshness and permission status. |
+| `search` | Search permitted stored content |
+| `browse` | Browse supported views of permitted data |
+| `get_full_content` | Fetch a full stored record by type and ID, subject to permissions |
+| `stats` | Check source counts, sync times, freshness and permission status |
 
-In Warehouse 0.1.5, all four tools have titles and MCP annotations: `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` and `openWorldHint: false`.
+## Privacy and security
 
-Each tool call is recorded in `~/.warehouse/audit.db` and is refused if the audit row cannot be written. Read-only refers to source data: the audit log is written. The stdio server runs locally and does not itself send your data anywhere. **The AI client you connect receives the query results**, and its own settings and policies govern subsequent processing. The launchers do not change Warehouse permissions or start a sync.
-
-The app checks for updates using Sparkle against a [Google Cloud Storage appcast](https://storage.googleapis.com/warehouse-releases-7f3k9q/appcast.xml); downloading the app or updates contacts that host. Syncing sources contacts those sources. These are separate from local MCP queries. Warehouse 0.1.5 does not ship Google favicon-service `icon_url` values (`t3.gstatic.com/faviconV2` or `google.com/s2/favicons`). The desktop UI draws bundled logos by source name.
+- **Default-deny:** AI clients only see sources you explicitly enable in Warehouse.
+- **Local audit trail:** Every tool call is recorded in `~/.warehouse/audit.db`. If the audit write fails, the call is refused.
+- **Local stdio transport:** The MCP server runs locally and never sends your data anywhere on its own. Your AI client receives the query results and handles them under its own settings and policies.
+- **Network calls:** Syncing contacts the sources you connect. App updates check the [Sparkle appcast](https://storage.googleapis.com/warehouse-releases-7f3k9q/appcast.xml) on Google Cloud Storage.
+- **Uninstall note:** The Homebrew Cask has no `zap` stanza, so uninstalling keeps your data in `~/.warehouse` intact.
 
 ## Troubleshooting
 
-If the shell shim cannot find Warehouse, it prints `Warehouse is not installed. Install with: brew tap portfoliolevel/warehouse-plugin https://github.com/portfoliolevel/warehouse-plugin && brew install --cask warehouse — or download Warehouse.app …` to stderr and exits 1. The MCPB launcher instead keeps a tiny MCP connection alive, puts the full install message in initialization instructions, returns no tools, and returns the same message as an error for tool calls. After installing, restart the MCP connection.
+- **Empty results:** Make sure you've synced at least one source and turned on AI access for it in Warehouse.
+- **`Warehouse is not installed`:** Install the app with Homebrew or the DMG above, then restart your AI client.
+- **Custom binary location:** The launchers check `WAREHOUSE_BIN`, `/Applications/Warehouse.app/Contents/Helpers/warehouse`, `~/Applications/Warehouse.app/Contents/Helpers/warehouse`, `/opt/homebrew/bin/warehouse`, `/usr/local/bin/warehouse`, `~/.local/bin/warehouse`, `~/bin/warehouse`, and `PATH` in that order. Set `WAREHOUSE_BIN` in your MCP server's `env` if you keep the binary elsewhere.
 
-Both launchers try, in order: `WAREHOUSE_BIN` if set, `/Applications/Warehouse.app/Contents/Helpers/warehouse`, `~/Applications/Warehouse.app/Contents/Helpers/warehouse`, `/opt/homebrew/bin/warehouse`, `/usr/local/bin/warehouse`, `~/.local/bin/warehouse`, `~/bin/warehouse`, then `warehouse` on `PATH`. The first executable file wins. GUI apps may have a different `PATH` from your terminal.
+## Development
 
-For a custom installation, set `WAREHOUSE_BIN` to the absolute executable path in the MCP client's server environment (`env` in manual config), or in the environment used to launch the client. A missing or non-executable override falls through to the normal locations. Empty results usually mean no source has been synced and enabled for AI; check that in Warehouse.
+```sh
+node --test tests/*.test.js
+sh -n scripts/warehouse-mcp mcpb/build.sh
+ruby -c Casks/warehouse.rb
+claude plugin validate --strict .
+./mcpb/build.sh /absolute/output/path
+```
 
-## Review and testing
+## License
 
-Run `node --test tests/*.test.js`, `sh -n scripts/warehouse-mcp mcpb/build.sh`, `claude plugin validate --strict .`, and `./mcpb/build.sh /absolute/output/path`. On a machine with Ruby, run `ruby -c Casks/warehouse.rb`; a real macOS Homebrew install still needs review testing. No CI workflows are included: hosted runners are billing-blocked, and this public repo must not use private self-hosted runners.
-
-Known submission gaps: no approved logo/icon or public privacy policy URL, and live macOS/client installation checks remain. The locator's execution of an external app may require directory policy review even when local manifest validation passes. No directory submissions, GitHub releases, remote MCP URLs, OAuth configuration, or tunnels are part of this cask bump. **Do not merge without Paul's review.**
+MIT. See [LICENSE](LICENSE).
